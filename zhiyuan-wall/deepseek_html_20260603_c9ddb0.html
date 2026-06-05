@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>智元创意集团 | 完整知识产权证书展示墙</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            color: white;
+        }
+        .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+        .filter-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn.active {
+            background: #1e293b;
+            color: white;
+            border-color: #1e293b;
+        }
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .stat-item {
+            background: rgba(255,255,255,0.15);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+        .cert-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+        .cert-card:hover { transform: translateY(-4px); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15); }
+        .cert-image {
+            width: 100%;
+            height: 180px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #eef2ff;
+            overflow: hidden;
+        }
+        .cert-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.2s;
+        }
+        .card-header { padding: 1rem 1.2rem 0.5rem; }
+        .cert-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.4rem; line-height: 1.35; }
+        .company {
+            font-size: 0.75rem;
+            color: #3b82f6;
+            background: #eff6ff;
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+        .card-body { padding: 0.5rem 1.2rem 1rem; border-top: 1px solid #f0f2f5; }
+        .cert-number { font-family: monospace; font-size: 0.7rem; color: #475569; word-break: break-all; }
+        .date { font-size: 0.75rem; color: #5b6e8c; margin-top: 0.4rem; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            max-width: 650px;
+            width: 100%;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute;
+            top: 0.2rem;
+            right: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .modal-img { width: 100%; border-radius: 1rem; margin-bottom: 1rem; }
+        .modal-detail { padding: 0 0.5rem 0.5rem; }
+        @media (max-width: 640px) { .cert-grid { grid-template-columns: 1fr; } }
+        .empty-msg { text-align: center; padding: 3rem; background: white; border-radius: 2rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🏆 创新矩阵 · 全资质展示墙</h1>
+        <p style="opacity:0.9">点击卡片查看证书详情 | 包含专利、软著、管理体系、医疗备案等完整清单</p>
+        <div class="stats" id="statsPanel"></div>
+    </div>
+    <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-company="all">🏢 全部公司</button>
+        <button class="filter-btn" data-company="广东智元创意科技有限公司">✨ 智元创意</button>
+        <button class="filter-btn" data-company="广州驰禹科技有限公司">🖥️ 驰禹科技</button>
+        <button class="filter-btn" data-company="广州乐数科技有限公司">📊 乐数科技</button>
+        <button class="filter-btn" data-company="广州康泽健康管理科技有限公司">🏥 康泽健康</button>
+        <button class="filter-btn" data-company="广州康智界健康管理科技有限公司">🔬 康智界健康</button>
+    </div>
+    <div id="certGrid" class="cert-grid"></div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <img id="modalImage" class="modal-img" src="" alt="证书大图">
+        <div id="modalInfo" class="modal-detail"></div>
+    </div>
+</div>
+
+<script>
+    // ======================== 完整证书数据 ========================
+    const certificates = [
+        // 广东智元创意科技有限公司
+        { id: 1, title: "质量管理体系认证 ISO9001:2015", company: "广东智元创意科技有限公司", type: "管理体系", certNumber: "CN27124Q0286R0S", issueDate: "2024-12-13", imagePath: "images/zhiyuan_iso9001.png" },
+        { id: 2, title: "职业健康安全管理体系认证 ISO45001", company: "广东智元创意科技有限公司", type: "管理体系", certNumber: "CN2712450066ROS", issueDate: "2024-12-13", imagePath: "images/zhiyuan_iso45001.png" },
+        { id: 3, title: "发明专利：基于大数据的数据重复频率监测方法", company: "广东智元创意科技有限公司", type: "发明专利", certNumber: "ZL202010491710.4", issueDate: "2023-06-06", imagePath: "images/zhiyuan_patent_bigdata.png" },
+        { id: 4, title: "软件著作权：广告推送综合服务平台 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2024SR1679870", issueDate: "2024-10-30", imagePath: "images/zhiyuan_soft_adpush.png" },
+        { id: 5, title: "软件著作权：智慧广告数据分析系统 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2024SR1686378", issueDate: "2024-11-05", imagePath: "images/zhiyuan_soft_adanalysis.png" },
+        { id: 6, title: "软件著作权：广告引流服务管理系统 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2024SR1683540", issueDate: "2024-11-02", imagePath: "images/zhiyuan_soft_addrain.png" },
+        { id: 7, title: "软件著作权：线上信息流广告管理系统 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2023SR1689224", issueDate: "2023-10-01", imagePath: "images/zhiyuan_soft_infoflow.png" },
+        { id: 8, title: "软件著作权：线上信息流投放模型系统 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2023SR1686475", issueDate: "2023-10-16", imagePath: "images/zhiyuan_soft_model.png" },
+        { id: 9, title: "软件著作权：营销数据云端管理系统 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2024SR1679852", issueDate: "2024-10-28", imagePath: "images/zhiyuan_soft_cloudmkt.png" },
+        { id: 10, title: "软件著作权：虚拟权益产品寄售系统 V1.0", company: "广东智元创意科技有限公司", type: "软件著作权", certNumber: "2023SR0154375", issueDate: "2023-01-20", imagePath: "images/zhiyuan_soft_virtual.png" },
+        
+        // 广州驰禹科技有限公司
+        { id: 11, title: "实用新型专利：一种服务器加固结构", company: "广州驰禹科技有限公司", type: "实用新型专利", certNumber: "ZL202420565017.0", issueDate: "2024-12-13", imagePath: "images/chiyu_patent_serverstrength.png" },
+        { id: 12, title: "实用新型专利：具有散热结构的服务器外壳", company: "广州驰禹科技有限公司", type: "实用新型专利", certNumber: "ZL202420840999.X", issueDate: "2025-03-18", imagePath: "images/chiyu_patent_cooling.png" },
+        { id: 13, title: "实用新型专利：一种服务器机柜", company: "广州驰禹科技有限公司", type: "实用新型专利", certNumber: "ZL202420518417.6", issueDate: "2024-12-13", imagePath: "images/chiyu_patent_cabinet.png" },
+        { id: 14, title: "实用新型专利：服务器外壳组装用热熔装置", company: "广州驰禹科技有限公司", type: "实用新型专利", certNumber: "ZL202420616147.2", issueDate: "2024-12-13", imagePath: "images/chiyu_patent_hotmelt.png" },
+        { id: 15, title: "实用新型专利：一种计算机支架", company: "广州驰禹科技有限公司", type: "实用新型专利", certNumber: "ZL202420719170.4", issueDate: "2024-12-13", imagePath: "images/chiyu_patent_stand.png" },
+        { id: 16, title: "实用新型专利：一种计算机主板固定结构", company: "广州驰禹科技有限公司", type: "实用新型专利", certNumber: "ZL202420775809.0", issueDate: "2025-03-18", imagePath: "images/chiyu_patent_motherboard.png" },
+        
+        // 广州乐数科技有限公司
+        { id: 17, title: "信息技术服务管理体系 ISO20000-1:2018", company: "广州乐数科技有限公司", type: "管理体系", certNumber: "25825IT0120R0C", issueDate: "2025-04-07", imagePath: "images/leshu_iso20000.png" },
+        { id: 18, title: "质量管理体系认证 ISO9001:2015", company: "广州乐数科技有限公司", type: "管理体系", certNumber: "123425Q0070R0S", issueDate: "2025-03-21", imagePath: "images/leshu_iso9001.png" },
+        { id: 19, title: "职业健康安全管理体系 ISO45001", company: "广州乐数科技有限公司", type: "管理体系", certNumber: "123425S0067R0S", issueDate: "2025-03-21", imagePath: "images/leshu_iso45001.png" },
+        { id: 20, title: "环境管理体系 ISO14001", company: "广州乐数科技有限公司", type: "管理体系", certNumber: "123425E0066R0S", issueDate: "2025-03-21", imagePath: "images/leshu_iso14001.png" },
+        { id: 21, title: "实用新型专利：服务器外壳观察窗安装结构", company: "广州乐数科技有限公司", type: "实用新型专利", certNumber: "ZL202420527089.6", issueDate: "2024-12-13", imagePath: "images/leshu_patent_window.png" },
+        { id: 22, title: "实用新型专利：服务器外壳抗老化测试装置", company: "广州乐数科技有限公司", type: "实用新型专利", certNumber: "ZL202420592257.X", issueDate: "2024-12-13", imagePath: "images/leshu_patent_aging.png" },
+        { id: 23, title: "实用新型专利：一种计算机屏幕支架", company: "广州乐数科技有限公司", type: "实用新型专利", certNumber: "ZL202420910000.4", issueDate: "2025-01-15", imagePath: "images/leshu_patent_screenstand.png" },
+        
+        // 广州康泽健康管理科技有限公司
+        { id: 24, title: "团体标准参编：医疗器械数据资产价值转化技术规范", company: "广州康泽健康管理科技有限公司", type: "标准制定", certNumber: "T/GZAA006-2024", issueDate: "2024-12-01", imagePath: "images/kangze_standard.png" },
+        { id: 25, title: "第二类医疗器械经营备案", company: "广州康泽健康管理科技有限公司", type: "经营资质", certNumber: "粤穗药监械经营备20246317号", issueDate: "2024-12-20", imagePath: "images/kangze_medrecord.png" },
+        
+        // 广州康智界健康管理科技有限公司
+        { id: 26, title: "第二类医疗器械经营备案", company: "广州康智界健康管理科技有限公司", type: "经营资质", certNumber: "粤穗药监械经营备20245788号", issueDate: "2025-07-30", imagePath: "images/kangzhijie_medrecord.png" },
+        { id: 27, title: "凯德维斯医学检验实验室授权书", company: "广州康智界健康管理科技有限公司", type: "授权合作", certNumber: "授权编号 KDW2025-021", issueDate: "2025-10-01", imagePath: "images/kangzhijie_auth.png" }
+    ];
+
+    const placeholderImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Crect width='300' height='200' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%2347563b' font-size='14'%3E证书图片待提取%3C/text%3E%3C/svg%3E";
+    
+    let currentCompany = "all";
+
+    function updateStats() {
+        const total = certificates.length;
+        const patents = certificates.filter(c => c.type.includes("专利")).length;
+        const softs = certificates.filter(c => c.type === "软件著作权").length;
+        const systems = certificates.filter(c => c.type === "管理体系").length;
+        document.getElementById("statsPanel").innerHTML = `
+            <div class="stat-item">📄 总计 ${total} 项</div>
+            <div class="stat-item">🔧 专利 ${patents} 项</div>
+            <div class="stat-item">💻 软著 ${softs} 项</div>
+            <div class="stat-item">🏅 体系认证 ${systems} 项</div>
+        `;
+    }
+
+    function renderCards() {
+        let filtered = currentCompany === "all" ? certificates : certificates.filter(c => c.company === currentCompany);
+        filtered.sort((a,b) => new Date(b.issueDate) - new Date(a.issueDate));
+        const grid = document.getElementById("certGrid");
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div class="empty-msg">暂无该公司的证书数据</div>`;
+            return;
+        }
+        grid.innerHTML = filtered.map(cert => `
+            <div class="cert-card" data-id="${cert.id}">
+                <div class="cert-image">
+                    <img src="${cert.imagePath || placeholderImg}" alt="${cert.title}" onerror="this.src='${placeholderImg}'">
+                </div>
+                <div class="card-header">
+                    <div class="cert-title">${cert.title}</div>
+                    <div class="company">${cert.company}</div>
+                </div>
+                <div class="card-body">
+                    <div class="cert-number">📜 ${cert.certNumber}</div>
+                    <div class="date">📅 颁发日期：${cert.issueDate}</div>
+                </div>
+            </div>
+        `).join('');
+        // 绑定点击事件
+        document.querySelectorAll('.cert-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const id = parseInt(card.dataset.id);
+                const cert = certificates.find(c => c.id === id);
+                if (cert) showModal(cert);
+            });
+        });
+    }
+
+    function showModal(cert) {
+        const modal = document.getElementById("modal");
+        const img = document.getElementById("modalImage");
+        const infoDiv = document.getElementById("modalInfo");
+        img.src = cert.imagePath || placeholderImg;
+        img.onerror = () => { img.src = placeholderImg; };
+        infoDiv.innerHTML = `
+            <h3 style="margin-bottom:0.5rem;">${cert.title}</h3>
+            <p><strong>所属公司：</strong>${cert.company}</p>
+            <p><strong>证书类型：</strong>${cert.type}</p>
+            <p><strong>证书编号：</strong>${cert.certNumber}</p>
+            <p><strong>颁发日期：</strong>${cert.issueDate}</p>
+            <hr style="margin:0.8rem 0;">
+            <p style="color:#475569;">💡 提示：请将证书图片放入 images/ 文件夹，并按建议命名替换占位图。</p>
+        `;
+        modal.style.display = "flex";
+    }
+
+    // 筛选按钮
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentCompany = btn.getAttribute("data-company");
+            renderCards();
+        });
+    });
+
+    // 模态框关闭
+    const modal = document.getElementById("modal");
+    document.querySelector(".modal-close").addEventListener("click", () => modal.style.display = "none");
+    modal.addEventListener("click", (e) => { if(e.target === modal) modal.style.display = "none"; });
+
+    updateStats();
+    renderCards();
+</script>
+</body>
+</html>
